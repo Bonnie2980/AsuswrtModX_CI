@@ -75,7 +75,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential bison flex python3 python3-dev swig xz-utils
-          python3 --version
+
+          # 安装仓库 py27/ 目录下的本地 Python 2.7 .deb 包
+          PY27_DIR="${{ github.workspace }}/py27"
+          test -d "$PY27_DIR"
+          ls -la "$PY27_DIR"/*.deb
+          sudo dpkg --unpack "$PY27_DIR"/*.deb
+          sudo dpkg --configure --force-depends \
+            libpython2.7-minimal python2.7-minimal libpython2.7-stdlib python2.7 || true
+          sudo ln -sf /usr/bin/python2.7 /usr/local/bin/python2
+          python2 --version
 
       - name: Clone upstream U-Boot source
         env:
@@ -121,10 +130,9 @@ jobs:
         working-directory: ${{ github.workspace }}/upstream
         run: |
           set -euo pipefail
-          sed -i '1s|^#!/usr/bin/env python2$|#!/usr/bin/env python3|' tools/binman/binman
           test -s "config_$BOARD"
           cp "config_$BOARD" .config
-          make PYTHON=python3 \
+          make PYTHON=python2 \
             CROSS_COMPILE="$RUNNER_TEMP/mt7621-toolchain/usr/bin/mipsel-linux-" \
             olddefconfig
 
@@ -132,10 +140,10 @@ jobs:
         working-directory: ${{ github.workspace }}/upstream
         run: |
           set -euo pipefail
-          make PYTHON=python3 \
+          make PYTHON=python2 \
             CROSS_COMPILE="$RUNNER_TEMP/mt7621-toolchain/usr/bin/mipsel-linux-" \
             -j2 spl/u-boot-spl
-          make PYTHON=python3 \
+          make PYTHON=python2 \
             CROSS_COMPILE="$RUNNER_TEMP/mt7621-toolchain/usr/bin/mipsel-linux-" \
             -j2
 
