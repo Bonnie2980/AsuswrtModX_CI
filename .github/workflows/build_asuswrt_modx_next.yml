@@ -84,22 +84,7 @@ jobs:
         sudo apt install -y autoconf automake autopoint perl m4 libtool bison gengetopt libltdl-dev libtool-bin uuid-dev liblzo2-dev dos2unix
 
         # 安装 Ubuntu 22.04 的 libssl1.1，为 mkimage 等旧工具提供 libssl.so.1.1
-        ARCH=$(dpkg --print-architecture)
-        DEB_URL=""
-        for base in \
-          "http://archive.ubuntu.com/ubuntu/pool/main/o/openssl" \
-          "http://security.ubuntu.com/ubuntu/pool/main/o/openssl" \
-          "http://ports.ubuntu.com/ubuntu-ports/pool/main/o/openssl"; do
-          pkg_name=$(curl -fsSL "$base/" | grep -oE "libssl1\.1_1\.1\.1[^\"']*_${ARCH}\.deb" | sort -V | tail -n 1)
-          if [ -n "$pkg_name" ]; then
-            DEB_URL="$base/$pkg_name"
-            break
-          fi
-        done
-        test -n "$DEB_URL"
-        wget -q "$DEB_URL" -O /tmp/libssl1.1.deb
-        sudo dpkg -i /tmp/libssl1.1.deb
-        rm -f /tmp/libssl1.1.deb
+        sudo dpkg -i "${{ github.workspace }}/tools/libssl1.1.deb"      
 
         sudo timedatectl set-timezone "$TIME_ZONE"
     - name: Clone source code
