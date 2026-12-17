@@ -74,10 +74,10 @@ jobs:
             zlib1g-dev
 
           # 安装仓库中已准备好的本地 libssl1.1.deb（若不在仓库根目录请修改路径）
-          if [ -f "${{ github.workspace }}/libssl1.1.deb" ]; then
-            sudo dpkg -i "${{ github.workspace }}/libssl1.1.deb"
+          if [ -f "${{ github.workspace }}/tools/libssl1.1.deb" ]; then
+            sudo dpkg -i "${{ github.workspace }}/tools/libssl1.1.deb"
           else
-            echo "Warning: libssl1.1.deb not found at ${{ github.workspace }}/libssl1.1.deb" >&2
+            echo "Warning: libssl1.1.deb not found at ${{ github.workspace }}/tools/libssl1.1.deb" >&2
           fi
 
       - name: Install MIPS toolchain
@@ -127,7 +127,8 @@ jobs:
             \( -name "*.trx" -o -name "*.md5" \) \
             -exec cp -a {} artifacts/ \;
           test -n "$(find artifacts -maxdepth 1 -type f -name "*.trx" -print -quit)"
-
+          echo "STATUS=success" >> "$GITHUB_ENV"
+		 
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
