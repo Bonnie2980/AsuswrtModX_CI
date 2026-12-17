@@ -35,7 +35,7 @@ concurrency:
 jobs:
   build:
     name: Build ${{ inputs.board || '360-T6GS' }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 720
     env:
       SELECTED_BOARD: ${{ inputs.board || '360-T6GS' }}
@@ -68,10 +68,17 @@ jobs:
             bison build-essential bzip2 cmake device-tree-compiler dos2unix flex gawk \
             gengetopt gettext git gperf intltool lib32gcc-s1 lib32stdc++6 lib32z1 \
             libc6-dev-i386 libelf-dev libelf1:i386 libglib2.0-dev libltdl-dev \
-            liblzma-dev liblzo2-dev libncurses5:i386 libncurses5-dev libssl-dev \
+            liblzma-dev liblzo2-dev libncurses-dev libssl-dev \
             libtool libtool-bin msmtp p7zip-full patch qemu-utils sharutils shtool \
             subversion texinfo uglifyjs unzip upx-ucl uuid-dev wget xmlto xsltproc \
             zlib1g-dev
+
+          # 安装仓库中已准备好的本地 libssl1.1.deb（若不在仓库根目录请修改路径）
+          if [ -f "${{ github.workspace }}/libssl1.1.deb" ]; then
+            sudo dpkg -i "${{ github.workspace }}/libssl1.1.deb"
+          else
+            echo "Warning: libssl1.1.deb not found at ${{ github.workspace }}/libssl1.1.deb" >&2
+          fi
 
       - name: Install MIPS toolchain
         shell: bash
@@ -128,3 +135,11 @@ jobs:
           path: /build/artifacts/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Remove obsolete firmwares on artifacts
+        uses: Mattraks/delete-workflow-runs@v2
+        if: env.STATUS == 'success'
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          retain_days: 1
+          keep_minimum_runs: 3
