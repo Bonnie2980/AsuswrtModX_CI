@@ -46,7 +46,7 @@ env:
 jobs:
   build:
     name: Build ${{ inputs.board || 'all-boards' }}
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out caller repository
         uses: actions/checkout@v4
@@ -74,8 +74,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            build-essential bison flex python2-dev swig xz-utils
-          python2 --version
+            build-essential bison flex python3 python3-dev swig xz-utils
+          python3 --version
 
       - name: Clone upstream U-Boot source
         env:
@@ -123,7 +123,7 @@ jobs:
           set -euo pipefail
           test -s "config_$BOARD"
           cp "config_$BOARD" .config
-          make PYTHON=python2 \
+          make PYTHON=python3 \
             CROSS_COMPILE="$RUNNER_TEMP/mt7621-toolchain/usr/bin/mipsel-linux-" \
             olddefconfig
 
@@ -131,10 +131,10 @@ jobs:
         working-directory: ${{ github.workspace }}/upstream
         run: |
           set -euo pipefail
-          make PYTHON=python2 \
+          make PYTHON=python3 \
             CROSS_COMPILE="$RUNNER_TEMP/mt7621-toolchain/usr/bin/mipsel-linux-" \
             -j2 spl/u-boot-spl
-          make PYTHON=python2 \
+          make PYTHON=python3 \
             CROSS_COMPILE="$RUNNER_TEMP/mt7621-toolchain/usr/bin/mipsel-linux-" \
             -j2
 
@@ -167,6 +167,8 @@ jobs:
             echo "upstream_ref=$UPSTREAM_REF"
             echo "upstream_commit=$UPSTREAM_COMMIT"
           } > "$GITHUB_WORKSPACE/dist/$BOARD/UPSTREAM"
+          
+          echo "STATUS=success" >> "$GITHUB_ENV"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -175,3 +177,11 @@ jobs:
           path: dist/${{ steps.cfg.outputs.board }}/
           if-no-files-found: error
           retention-days: 14
+      
+      - name: Remove obsolete firmwares on artifacts
+        uses: Mattraks/delete-workflow-runs@v2
+        if: env.STATUS == 'success'
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          retain_days: 1
+          keep_minimum_runs: 3
