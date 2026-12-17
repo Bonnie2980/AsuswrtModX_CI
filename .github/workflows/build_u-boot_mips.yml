@@ -82,7 +82,8 @@ jobs:
           ls -la "$PY27_DIR"/*.deb
           sudo dpkg --unpack "$PY27_DIR"/*.deb
           sudo dpkg --configure --force-depends \
-            libpython2.7-minimal python2.7-minimal libpython2.7-stdlib python2.7 || true
+            libpython2.7-minimal python2.7-minimal libpython2.7-stdlib python2.7 \
+            libpython2.7-dev python2.7-dev || true
           sudo ln -sf /usr/bin/python2.7 /usr/local/bin/python2
           python2 --version
 
