@@ -128,7 +128,7 @@ jobs:
             -exec cp -a {} artifacts/ \;
           test -n "$(find artifacts -maxdepth 1 -type f -name "*.trx" -print -quit)"
           echo "STATUS=success" >> "$GITHUB_ENV"
-		 
+
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
